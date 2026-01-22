@@ -1,0 +1,486 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>Jamaican Steel Drum</title>
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+        }
+
+        body {
+            font-family: 'Segoe UI', Tahoma, Geneva, Verdana, sans-serif;
+            background: linear-gradient(135deg, #1a1a2e 0%, #16213e 50%, #0f3460 100%);
+            min-height: 100vh;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            color: white;
+            overflow: hidden;
+        }
+
+        h1 {
+            font-size: 3rem;
+            margin-bottom: 0.5rem;
+            text-shadow: 0 0 20px #ffd700, 0 0 40px #ff6b00;
+            background: linear-gradient(45deg, #ffd700, #ff6b00, #00ff00);
+            -webkit-background-clip: text;
+            -webkit-text-fill-color: transparent;
+            background-clip: text;
+        }
+
+        .subtitle {
+            font-size: 1.2rem;
+            color: #aaa;
+            margin-bottom: 2rem;
+        }
+
+        .drum-container {
+            position: relative;
+            width: 500px;
+            height: 500px;
+            margin: 20px 0;
+        }
+
+        .steel-drum {
+            width: 100%;
+            height: 100%;
+            border-radius: 50%;
+            background: radial-gradient(ellipse at 30% 30%, #8b8b8b 0%, #4a4a4a 40%, #2a2a2a 100%);
+            box-shadow:
+                0 20px 60px rgba(0,0,0,0.5),
+                inset 0 -10px 30px rgba(0,0,0,0.3),
+                inset 0 10px 30px rgba(255,255,255,0.1);
+            position: relative;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        .note {
+            position: absolute;
+            border-radius: 50%;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-direction: column;
+            cursor: pointer;
+            transition: all 0.1s ease;
+            font-weight: bold;
+            text-shadow: 1px 1px 2px rgba(0,0,0,0.5);
+        }
+
+        .note:hover {
+            filter: brightness(1.2);
+        }
+
+        .note.active {
+            filter: brightness(1.5);
+            box-shadow: 0 0 30px currentColor;
+        }
+
+        .note .key-hint {
+            font-size: 0.7rem;
+            opacity: 0.7;
+            margin-top: 2px;
+        }
+
+        .note-c { background: linear-gradient(145deg, #ff6b6b, #c92a2a); width: 70px; height: 70px; top: calc(50% - 35px); left: calc(50% - 35px); }
+        .note-d { background: linear-gradient(145deg, #ffa94d, #d9480f); width: 65px; height: 65px; top: 20%; left: calc(50% - 32.5px); }
+        .note-e { background: linear-gradient(145deg, #ffd43b, #f59f00); width: 65px; height: 65px; top: 35%; right: 18%; }
+        .note-f { background: linear-gradient(145deg, #69db7c, #2f9e44); width: 65px; height: 65px; top: 60%; right: 12%; }
+        .note-g { background: linear-gradient(145deg, #4dabf7, #1971c2); width: 65px; height: 65px; bottom: 15%; right: 25%; }
+        .note-a { background: linear-gradient(145deg, #9775fa, #7048e8); width: 65px; height: 65px; bottom: 15%; left: 25%; }
+        .note-b { background: linear-gradient(145deg, #f783ac, #c2255c); width: 65px; height: 65px; top: 60%; left: 12%; }
+        .note-c2 { background: linear-gradient(145deg, #ff8787, #e03131); width: 65px; height: 65px; top: 35%; left: 18%; }
+
+        .keyboard-guide {
+            background: rgba(255,255,255,0.1);
+            padding: 20px 40px;
+            border-radius: 15px;
+            margin-top: 20px;
+        }
+
+        .keyboard-guide h3 {
+            text-align: center;
+            margin-bottom: 15px;
+            color: #ffd700;
+        }
+
+        .key-row {
+            display: flex;
+            gap: 10px;
+            justify-content: center;
+            margin: 10px 0;
+        }
+
+        .key-box {
+            width: 50px;
+            height: 50px;
+            background: rgba(255,255,255,0.15);
+            border-radius: 8px;
+            display: flex;
+            flex-direction: column;
+            align-items: center;
+            justify-content: center;
+            font-size: 0.8rem;
+            transition: all 0.1s ease;
+        }
+
+        .key-box.active {
+            background: rgba(255,215,0,0.5);
+            transform: scale(0.95);
+        }
+
+        .key-box .note-name {
+            font-size: 0.65rem;
+            opacity: 0.7;
+        }
+
+        .jamaica-flag {
+            position: fixed;
+            bottom: 20px;
+            right: 20px;
+            width: 60px;
+            height: 40px;
+            background:
+                linear-gradient(135deg, #009b3a 0%, #009b3a 25%, transparent 25%),
+                linear-gradient(-135deg, #009b3a 0%, #009b3a 25%, transparent 25%),
+                linear-gradient(45deg, #009b3a 0%, #009b3a 25%, transparent 25%),
+                linear-gradient(-45deg, #009b3a 0%, #009b3a 25%, transparent 25%),
+                linear-gradient(90deg, #000 0%, #000 100%);
+            background-color: #ffd700;
+            border-radius: 4px;
+            box-shadow: 0 2px 10px rgba(0,0,0,0.3);
+        }
+
+        .instructions {
+            position: fixed;
+            top: 20px;
+            left: 20px;
+            background: rgba(0,0,0,0.5);
+            padding: 15px;
+            border-radius: 10px;
+            font-size: 0.9rem;
+            max-width: 250px;
+        }
+
+        .instructions h4 {
+            color: #ffd700;
+            margin-bottom: 10px;
+        }
+
+        .visualizer {
+            position: fixed;
+            bottom: 0;
+            left: 0;
+            width: 100%;
+            height: 100px;
+            pointer-events: none;
+            opacity: 0.5;
+        }
+    </style>
+</head>
+<body>
+    <h1>Caribbean Steel Pan</h1>
+    <p class="subtitle">Press keys to play the steel drum!</p>
+
+    <div class="drum-container">
+        <div class="steel-drum">
+            <div class="note note-c" data-note="C4" data-key="a">
+                C
+                <span class="key-hint">A</span>
+            </div>
+            <div class="note note-d" data-note="D4" data-key="s">
+                D
+                <span class="key-hint">S</span>
+            </div>
+            <div class="note note-e" data-note="E4" data-key="d">
+                E
+                <span class="key-hint">D</span>
+            </div>
+            <div class="note note-f" data-note="F4" data-key="f">
+                F
+                <span class="key-hint">F</span>
+            </div>
+            <div class="note note-g" data-note="G4" data-key="g">
+                G
+                <span class="key-hint">G</span>
+            </div>
+            <div class="note note-a" data-note="A4" data-key="h">
+                A
+                <span class="key-hint">H</span>
+            </div>
+            <div class="note note-b" data-note="B4" data-key="j">
+                B
+                <span class="key-hint">J</span>
+            </div>
+            <div class="note note-c2" data-note="C5" data-key="k">
+                C
+                <span class="key-hint">K</span>
+            </div>
+        </div>
+    </div>
+
+    <div class="keyboard-guide">
+        <h3>Keyboard Controls</h3>
+        <div class="key-row">
+            <div class="key-box" data-key="a">A<div class="note-name">C</div></div>
+            <div class="key-box" data-key="s">S<div class="note-name">D</div></div>
+            <div class="key-box" data-key="d">D<div class="note-name">E</div></div>
+            <div class="key-box" data-key="f">F<div class="note-name">F</div></div>
+            <div class="key-box" data-key="g">G<div class="note-name">G</div></div>
+            <div class="key-box" data-key="h">H<div class="note-name">A</div></div>
+            <div class="key-box" data-key="j">J<div class="note-name">B</div></div>
+            <div class="key-box" data-key="k">K<div class="note-name">C+</div></div>
+        </div>
+        <div class="key-row">
+            <div class="key-box" data-key="z">Z<div class="note-name">C-</div></div>
+            <div class="key-box" data-key="x">X<div class="note-name">D-</div></div>
+            <div class="key-box" data-key="c">C<div class="note-name">E-</div></div>
+            <div class="key-box" data-key="v">V<div class="note-name">F-</div></div>
+            <div class="key-box" data-key="b">B<div class="note-name">G-</div></div>
+            <div class="key-box" data-key="n">N<div class="note-name">A-</div></div>
+            <div class="key-box" data-key="m">M<div class="note-name">B-</div></div>
+        </div>
+    </div>
+
+    <div class="instructions">
+        <h4>How to Play</h4>
+        <p>Use the <strong>A-K</strong> keys for the main octave and <strong>Z-M</strong> keys for the lower octave. Click the drum pads or press keys to make music!</p>
+    </div>
+
+    <div class="jamaica-flag"></div>
+
+    <canvas class="visualizer" id="visualizer"></canvas>
+
+    <script>
+        // Audio Context
+        const audioContext = new (window.AudioContext || window.webkitAudioContext)();
+
+        // Note frequencies
+        const noteFrequencies = {
+            'C3': 130.81, 'D3': 146.83, 'E3': 164.81, 'F3': 174.61,
+            'G3': 196.00, 'A3': 220.00, 'B3': 246.94,
+            'C4': 261.63, 'D4': 293.66, 'E4': 329.63, 'F4': 349.23,
+            'G4': 392.00, 'A4': 440.00, 'B4': 493.88, 'C5': 523.25
+        };
+
+        // Key to note mapping
+        const keyMap = {
+            'a': 'C4', 's': 'D4', 'd': 'E4', 'f': 'F4',
+            'g': 'G4', 'h': 'A4', 'j': 'B4', 'k': 'C5',
+            'z': 'C3', 'x': 'D3', 'c': 'E3', 'v': 'F3',
+            'b': 'G3', 'n': 'A3', 'm': 'B3'
+        };
+
+        // Create steel drum sound
+        function playsteelDrum(frequency) {
+            const now = audioContext.currentTime;
+
+            // Main tone (fundamental)
+            const osc1 = audioContext.createOscillator();
+            const gain1 = audioContext.createGain();
+            osc1.type = 'sine';
+            osc1.frequency.setValueAtTime(frequency, now);
+            gain1.gain.setValueAtTime(0.5, now);
+            gain1.gain.exponentialDecayTo = (value, time) => gain1.gain.exponentialRampToValueAtTime(value, time);
+            gain1.gain.exponentialRampToValueAtTime(0.001, now + 1.5);
+
+            // Second harmonic (octave)
+            const osc2 = audioContext.createOscillator();
+            const gain2 = audioContext.createGain();
+            osc2.type = 'sine';
+            osc2.frequency.setValueAtTime(frequency * 2, now);
+            gain2.gain.setValueAtTime(0.3, now);
+            gain2.gain.exponentialRampToValueAtTime(0.001, now + 1);
+
+            // Third harmonic
+            const osc3 = audioContext.createOscillator();
+            const gain3 = audioContext.createGain();
+            osc3.type = 'sine';
+            osc3.frequency.setValueAtTime(frequency * 3, now);
+            gain3.gain.setValueAtTime(0.15, now);
+            gain3.gain.exponentialRampToValueAtTime(0.001, now + 0.5);
+
+            // Fourth harmonic for that metallic ring
+            const osc4 = audioContext.createOscillator();
+            const gain4 = audioContext.createGain();
+            osc4.type = 'sine';
+            osc4.frequency.setValueAtTime(frequency * 4.2, now); // Slightly detuned for steel pan character
+            gain4.gain.setValueAtTime(0.1, now);
+            gain4.gain.exponentialRampToValueAtTime(0.001, now + 0.8);
+
+            // Attack transient (the "ping")
+            const noiseBuffer = audioContext.createBuffer(1, audioContext.sampleRate * 0.05, audioContext.sampleRate);
+            const noiseData = noiseBuffer.getChannelData(0);
+            for (let i = 0; i < noiseData.length; i++) {
+                noiseData[i] = (Math.random() * 2 - 1) * Math.exp(-i / (audioContext.sampleRate * 0.01));
+            }
+            const noise = audioContext.createBufferSource();
+            noise.buffer = noiseBuffer;
+            const noiseGain = audioContext.createGain();
+            noiseGain.gain.setValueAtTime(0.1, now);
+
+            // High-pass filter for the noise
+            const noiseFilter = audioContext.createBiquadFilter();
+            noiseFilter.type = 'highpass';
+            noiseFilter.frequency.setValueAtTime(frequency * 2, now);
+
+            // Master output with slight reverb feel
+            const masterGain = audioContext.createGain();
+            masterGain.gain.setValueAtTime(0.7, now);
+
+            // Compressor for consistent volume
+            const compressor = audioContext.createDynamicsCompressor();
+            compressor.threshold.setValueAtTime(-20, now);
+            compressor.knee.setValueAtTime(10, now);
+            compressor.ratio.setValueAtTime(4, now);
+
+            // Connect everything
+            osc1.connect(gain1);
+            osc2.connect(gain2);
+            osc3.connect(gain3);
+            osc4.connect(gain4);
+            noise.connect(noiseFilter);
+            noiseFilter.connect(noiseGain);
+
+            gain1.connect(masterGain);
+            gain2.connect(masterGain);
+            gain3.connect(masterGain);
+            gain4.connect(masterGain);
+            noiseGain.connect(masterGain);
+
+            masterGain.connect(compressor);
+            compressor.connect(audioContext.destination);
+
+            // Start and stop
+            osc1.start(now);
+            osc2.start(now);
+            osc3.start(now);
+            osc4.start(now);
+            noise.start(now);
+
+            osc1.stop(now + 2);
+            osc2.stop(now + 1.5);
+            osc3.stop(now + 1);
+            osc4.stop(now + 1);
+            noise.stop(now + 0.1);
+
+            return { frequency };
+        }
+
+        // Visual feedback
+        function activateNote(key) {
+            // Activate drum pad
+            const note = document.querySelector(`.note[data-key="${key}"]`);
+            if (note) {
+                note.classList.add('active');
+                setTimeout(() => note.classList.remove('active'), 150);
+            }
+
+            // Activate keyboard guide
+            const keyBox = document.querySelector(`.key-box[data-key="${key}"]`);
+            if (keyBox) {
+                keyBox.classList.add('active');
+                setTimeout(() => keyBox.classList.remove('active'), 150);
+            }
+        }
+
+        // Handle key press
+        function handleKeyPress(key) {
+            const lowerKey = key.toLowerCase();
+            if (keyMap[lowerKey]) {
+                // Resume audio context if suspended
+                if (audioContext.state === 'suspended') {
+                    audioContext.resume();
+                }
+
+                const noteName = keyMap[lowerKey];
+                const frequency = noteFrequencies[noteName];
+                playsteelDrum(frequency);
+                activateNote(lowerKey);
+            }
+        }
+
+        // Keyboard events
+        const pressedKeys = new Set();
+
+        document.addEventListener('keydown', (e) => {
+            if (!pressedKeys.has(e.key.toLowerCase())) {
+                pressedKeys.add(e.key.toLowerCase());
+                handleKeyPress(e.key);
+            }
+        });
+
+        document.addEventListener('keyup', (e) => {
+            pressedKeys.delete(e.key.toLowerCase());
+        });
+
+        // Mouse/touch events on drum pads
+        document.querySelectorAll('.note').forEach(note => {
+            note.addEventListener('mousedown', () => {
+                const key = note.dataset.key;
+                handleKeyPress(key);
+            });
+
+            note.addEventListener('touchstart', (e) => {
+                e.preventDefault();
+                const key = note.dataset.key;
+                handleKeyPress(key);
+            });
+        });
+
+        // Canvas visualizer
+        const canvas = document.getElementById('visualizer');
+        const ctx = canvas.getContext('2d');
+        canvas.width = window.innerWidth;
+        canvas.height = 100;
+
+        const analyser = audioContext.createAnalyser();
+        analyser.fftSize = 256;
+        const bufferLength = analyser.frequencyBinCount;
+        const dataArray = new Uint8Array(bufferLength);
+
+        function drawVisualizer() {
+            requestAnimationFrame(drawVisualizer);
+
+            analyser.getByteFrequencyData(dataArray);
+
+            ctx.fillStyle = 'rgba(26, 26, 46, 0.3)';
+            ctx.fillRect(0, 0, canvas.width, canvas.height);
+
+            const barWidth = (canvas.width / bufferLength) * 2.5;
+            let x = 0;
+
+            for (let i = 0; i < bufferLength; i++) {
+                const barHeight = (dataArray[i] / 255) * canvas.height;
+
+                const gradient = ctx.createLinearGradient(0, canvas.height - barHeight, 0, canvas.height);
+                gradient.addColorStop(0, '#ffd700');
+                gradient.addColorStop(0.5, '#ff6b00');
+                gradient.addColorStop(1, '#009b3a');
+
+                ctx.fillStyle = gradient;
+                ctx.fillRect(x, canvas.height - barHeight, barWidth, barHeight);
+
+                x += barWidth + 1;
+            }
+        }
+
+        drawVisualizer();
+
+        // Handle window resize
+        window.addEventListener('resize', () => {
+            canvas.width = window.innerWidth;
+        });
+
+        // Initial message
+        console.log('🎵 Caribbean Steel Pan loaded! Press A-K or Z-M keys to play.');
+    </script>
+</body>
+</html>
